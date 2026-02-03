@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <title>Нэвтрэх</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    *{box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+    body{margin:0;height:100vh;background:linear-gradient(135deg,#fff 0%,#eef4ff 50%,#dbeafe 100%);display:flex;justify-content:center;align-items:center}
+    .container{width:100%;max-width:520px;text-align:center;padding:14px}
+    .logo{width:140px;margin:0 auto 10px}
+    .logo img{width:100%;height:auto;display:block}
+    .school-title{margin-bottom:18px;color:#1e40af}
+    .school-title h1{margin:0;font-size:18px;font-weight:700;line-height:1.4}
+    .school-title h2{margin:6px 0 0;font-size:15px;font-weight:500;color:#475569}
+    .login-box{background:rgba(255,255,255,.9);backdrop-filter:blur(6px);padding:34px 26px;width:100%;border-radius:16px;box-shadow:0 25px 50px rgba(30,64,175,.2);border:1px solid #e0e7ff}
+    h3{margin:0 0 18px;color:#1e40af;font-size:24px;font-weight:600}
+    input{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #c7d2fe;font-size:15px;background:#f8fafc}
+    input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 8px rgba(59,130,246,.4);background:#fff}
+    button{width:100%;padding:12px;margin-top:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#1e40af);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:.25s}
+    button:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(59,130,246,.4)}
+    #msg{margin-top:12px;font-size:14px;color:#dc2626;min-height:18px}
+    .footer{margin-top:18px;font-size:12px;color:#64748b}
+    .hint{font-size:12px;color:#64748b;text-align:left;margin-top:6px}
+    .hide{display:none}
+    .note{margin-top:10px;font-size:12px;color:#475569;text-align:left;line-height:1.5}
+    .note code{background:#eef2ff;padding:2px 6px;border-radius:6px}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="./picture/SOD ERDEM LOGO-1.png" alt="СОД-ЭРДЭМ сургууль лого">
+    </div>
+
+    <div class="school-title">
+      <h1>Хөвсгөл аймгийн Мөрөн сумын ерөнхий боловсролын</h1>
+      <h1>"СОД-ЭРДЭМ" сургууль</h1>
+      <h2>Мэдээллийн технологийн хичээл</h2>
+    </div>
+
+    <div class="login-box">
+      <h3>🔐 Нэвтрэх</h3>
+
+      <input id="username" placeholder="Нэвтрэх нэр" autocomplete="username">
+      <input id="password" type="password" placeholder="Нууц үг" autocomplete="current-password">
+
+      <button id="loginBtn">Нэвтрэх</button>
+      <p id="msg"></p>
+
+      <div class="note">
+        <div><b>Тайлбар:</b> <code>student.html</code> хуудас зөвхөн <code>admin / 1234</code> нэвтрэлтээр нээгдэнэ.</div>
+      </div>
+
+      <div class="footer">© 2026 Student System</div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * ✅ Student.html-г зөвхөн ADMIN 1234-өөр нээх
+     ***********************/
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "1234";
+
+    const KEY_SESSION = "session_user";
+    const $ = (id) => document.getElementById(id);
+
+    $("loginBtn").addEventListener("click", login);
+    $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+    $("username").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+
+    function login(){
+      const u = $("username").value.trim();
+      const p = $("password").value.trim();
+      const msg = $("msg");
+      msg.style.color = "#dc2626";
+
+      if(!u || !p){
+        msg.textContent = "⚠️ Нэвтрэх нэр, нууц үгээ оруулна уу";
+        return;
+      }
+
+      // ✅ зөвхөн admin/1234
+      if(!(u === ADMIN_USER && p === ADMIN_PASS)){
+        msg.textContent = "❌ Нэвтрэх эрхгүй. Зөвхөн admin/1234-өөр нэвтэрнэ.";
+        return;
+      }
+
+      // session хадгалах (хүсвэл student.html дээр шалгана)
+      localStorage.setItem(KEY_SESSION, JSON.stringify({
+        username: ADMIN_USER,
+        role: "admin",
+        loginAt: new Date().toISOString()
+      }));
+
+      msg.style.color = "#16a34a";
+      msg.textContent = "✅ Амжилттай. student.html нээгдэж байна...";
+
+      window.location.href = "./student.html";
+    }
+  </script>
+</body>
+</html>
