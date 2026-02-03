@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student — 7 хэсэг</title>
+
+  <style>
+    :root{
+      --navy:#0b2a5b; --text:#0b1220; --muted:#51607a;
+      --border:rgba(15, 30, 70, .14); --shadow: 0 14px 34px rgba(0,0,0,.10);
+      --accent:#2f6cff; --accent2:#8a5bff; --ok:#12b981;
+      --glass: rgba(255,255,255,.72); --glassBorder: rgba(255,255,255,.35);
+      --bg1: rgba(47,108,255,.18); --bg2: rgba(138,91,255,.16); --bg3: rgba(18,185,129,.10);
+      --bgBaseTop:#f8fbff; --bgBaseBot:#eef4ff;
+    }
+    [data-theme="dark"]{
+      --navy:#cfe0ff; --text:#eaf0ff; --muted:#a9b6d5;
+      --border:rgba(255,255,255,.10); --shadow: 0 18px 44px rgba(0,0,0,.40);
+      --accent:#5aa1ff; --accent2:#b49bff; --ok:#21d19c;
+      --glass: rgba(15,23,42,.70); --glassBorder: rgba(255,255,255,.10);
+      --bg1: rgba(90,161,255,.18); --bg2: rgba(180,155,255,.14); --bg3: rgba(33,209,156,.10);
+      --bgBaseTop:#070b14; --bgBaseBot:#0b1220;
+    }
+
+    *{ box-sizing:border-box; }
+    html, body{
+      min-height:100%;
+      font-family: Arial, "Segoe UI", "Arial Unicode MS", sans-serif;
+    }
+    *{
+      font-family: Arial, "Segoe UI", "Arial Unicode MS", sans-serif !important;
+      text-rendering: geometricPrecision;
+    }
+
+    body{
+      margin:0;
+      color:var(--text);
+      min-height:100vh;
+      overflow:auto;
+      background:
+        radial-gradient(1200px 700px at 10% 10%, var(--bg1), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, var(--bg2), transparent 55%),
+        radial-gradient(900px 600px at 40% 110%, var(--bg3), transparent 60%),
+        linear-gradient(180deg,var(--bgBaseTop),var(--bgBaseBot));
+    }
+
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-rows:auto auto 1fr;
+      gap:10px;
+      padding:12px;
+    }
+
+    .top, .stage, .nav{
+      background: var(--glass);
+      border: 1px solid var(--glassBorder);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+    .top{ border-radius:18px; padding:12px 14px; }
+
+    .nav{
+      border-radius:20px;
+      padding:10px;
+      display:flex;
+      gap:8px;
+      overflow:auto;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .stage{
+      border-radius:18px;
+      overflow:hidden;
+      min-height:220px;
+      display:flex;
+    }
+
+    .metaRow{ display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .leftWrap{ display:flex; gap:12px; align-items:center; flex:1 1 auto; min-width:280px; }
+
+    #logoImg{
+      height:56px; width:auto; border-radius:14px; border:1px solid var(--border);
+      background:rgba(255,255,255,.8); padding:6px; display:none;
+    }
+    [data-theme="dark"] #logoImg{ background: rgba(255,255,255,.12); }
+
+    .itHead{
+      font-weight: 900;
+      font-size: 26px;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--navy), var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip:text;
+      color: transparent;
+    }
+    .lessonTitle{ font-weight:900; font-size:18px; line-height:1.2; margin-top:2px; }
+    .lessonGoal{ margin-top:3px; color:var(--muted); font-size:13px; line-height:1.35; max-width:900px; }
+
+    .right{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+
+    .chip{
+      font-size:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.78);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      user-select:none;
+      white-space:nowrap;
+      font-weight:900;
+    }
+    [data-theme="dark"] .chip{ background: rgba(255,255,255,.06); }
+
+    .btn{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(246,249,255,.90));
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:900;
+    }
+    [data-theme="dark"] .btn{ background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05)); }
+
+    .themeBtn{
+      display:flex; gap:8px; align-items:center;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(47,108,255,.12), rgba(138,91,255,.08));
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      color:var(--text);
+      user-select:none;
+    }
+    [data-theme="dark"] .themeBtn{ background: linear-gradient(180deg, rgba(90,161,255,.16), rgba(180,155,255,.10)); }
+
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(18,185,129,.12);
+    }
+
+    .tab{
+      flex:0 0 auto;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid transparent;
+      background: rgba(255,255,255,.85);
+      color:var(--muted);
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      white-space:nowrap;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    [data-theme="dark"] .tab{ background: rgba(255,255,255,.06); }
+    .tab.active{
+      color:var(--text);
+      border-color: rgba(47,108,255,.45);
+      background: linear-gradient(180deg, rgba(47,108,255,.18), rgba(138,91,255,.10));
+    }
+
+    .pillMin{
+      font-size:11px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.70);
+      padding:4px 8px;
+      border-radius:999px;
+      color:var(--muted);
+      font-weight:900;
+      white-space:nowrap;
+    }
+    [data-theme="dark"] .pillMin{ background: rgba(255,255,255,.06); }
+
+    .timerBar{
+      width:100%;
+      border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.65);
+      padding:12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    [data-theme="dark"] .timerBar{ background: rgba(255,255,255,.04); }
+
+    .timerTitle{ font-weight:1000; font-size:13px; color:var(--muted); }
+    .timerBig{
+      font-weight:1000; font-size:36px; letter-spacing:1px; line-height:1;
+      background: linear-gradient(90deg, var(--navy), var(--accent), var(--accent2));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .pageWrap{ width:100%; display:grid; grid-template-columns: 260px 1fr; gap:0; }
+    .pageMenu{
+      border-right:1px solid var(--border);
+      background: rgba(255,255,255,.45);
+      padding:10px;
+      overflow:auto;
+    }
+    [data-theme="dark"] .pageMenu{ background: rgba(255,255,255,.03); }
+
+    .pbtn{
+      width:100%;
+      text-align:left;
+      font-weight:900;
+      font-size:13px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid transparent;
+      background: rgba(255,255,255,.90);
+      color:var(--muted);
+      cursor:pointer;
+      margin-bottom:8px;
+    }
+    [data-theme="dark"] .pbtn{ background: rgba(255,255,255,.06); }
+    .pbtn.active{
+      color:var(--text);
+      border-color:rgba(47,108,255,.45);
+      background: linear-gradient(180deg, rgba(47,108,255,.18), rgba(138,91,255,.10));
+    }
+
+    .view{ display:flex; align-items:stretch; justify-content:stretch; overflow:hidden; background: rgba(255,255,255,.55); }
+    [data-theme="dark"] .view{ background: rgba(255,255,255,.03); }
+
+    .contentGrid{ width:100%; height:100%; display:grid; grid-template-rows:auto auto 1fr; }
+
+    .topBar{
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      padding:10px; border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.65);
+      flex-wrap:wrap;
+    }
+    [data-theme="dark"] .topBar{ background: rgba(255,255,255,.04); }
+
+    .navBtns{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .navBtn{
+      border:1px solid rgba(47,108,255,.30);
+      background: linear-gradient(180deg, rgba(47,108,255,.14), rgba(138,91,255,.10));
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:13px;
+      color: var(--text);
+    }
+    .navBtn:disabled{ opacity:.45; cursor:not-allowed; background: rgba(255,255,255,.20); }
+
+    /* Layout: зураг -> (start: асуулт+тийм/үгүй) эсвэл (бусад: тайлбар) -> видео */
+    .grid2{
+      width:100%;
+      height:100%;
+      display:grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto auto;
+      gap:0;
+      overflow:hidden;
+    }
+
+    .imgBox{
+      border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.60);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+      min-height:260px;
+    }
+    [data-theme="dark"] .imgBox{ background: rgba(255,255,255,.03); }
+    .imgBox img{ width:100%; height:100%; object-fit:contain; display:block; }
+
+    .textBox{
+      padding:14px; border-bottom:1px solid var(--border);
+      overflow:auto; line-height:1.6;
+      background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(246,249,255,.75));
+      max-height:260px;
+    }
+    [data-theme="dark"] .textBox{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+    }
+
+    .qaBox{
+      padding:14px;
+      border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(246,249,255,.75));
+      overflow:auto;
+    }
+    [data-theme="dark"] .qaBox{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+    }
+    .qTitle{ font-weight:1000; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .qText{ font-weight:900; line-height:1.6; margin-bottom:10px; }
+
+    .ynRow{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;
+    }
+    .ynBtn{
+      border:1px solid rgba(47,108,255,.32);
+      background: linear-gradient(180deg, rgba(47,108,255,.16), rgba(138,91,255,.10));
+      border-radius:14px;
+      padding:10px 14px;
+      cursor:pointer;
+      font-weight:1000;
+      font-size:14px;
+      color: var(--text);
+      min-width:110px;
+      text-align:center;
+      user-select:none;
+    }
+    [data-theme="dark"] .ynBtn{
+      border-color: rgba(90,161,255,.35);
+      background: linear-gradient(180deg, rgba(90,161,255,.18), rgba(180,155,255,.10));
+    }
+    .ynBtn.no{
+      border-color: rgba(180,60,90,.28);
+      background: linear-gradient(180deg, rgba(180,60,90,.14), rgba(255,255,255,.08));
+    }
+    [data-theme="dark"] .ynBtn.no{
+      border-color: rgba(255,120,160,.20);
+      background: linear-gradient(180deg, rgba(255,120,160,.14), rgba(255,255,255,.05));
+    }
+    .ynBtn:disabled{ opacity:.45; cursor:not-allowed; }
+
+    .ansBox{
+      display:none;
+      margin-top:10px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(47,108,255,.35);
+      background: rgba(255,255,255,.72);
+      line-height:1.6;
+      font-weight:900;
+    }
+    [data-theme="dark"] .ansBox{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(90,161,255,.25);
+    }
+    .ansBox.show{ display:block; }
+
+    .videoBox{ background: rgba(255,255,255,.65); min-height:220px; }
+    [data-theme="dark"] .videoBox{ background: rgba(255,255,255,.02); }
+    .videoBox iframe, .videoBox video{ width:100%; height:100%; border:0; display:block; }
+
+    .noimg{ padding:22px; color:var(--muted); text-align:center; line-height:1.4; width:100%; }
+    .noimg b{ color:var(--text); }
+
+    /* ✅ Өөрийгөө үнэлээрэй (QUIZ) нэмэлт блок */
+    .quizPanel{
+      margin-top:10px;
+      padding:12px;
+      border-radius:14px;
+      border:1px dashed rgba(47,108,255,.35);
+      background: rgba(255,255,255,.72);
+    }
+    [data-theme="dark"] .quizPanel{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(90,161,255,.25);
+    }
+    .quizTitle{ font-weight:1000; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    .quizRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .quizLink{
+      display:inline-flex; align-items:center; gap:8px;
+      text-decoration:none;
+      border:1px solid rgba(47,108,255,.32);
+      background: linear-gradient(180deg, rgba(47,108,255,.16), rgba(138,91,255,.10));
+      border-radius:14px;
+      padding:10px 14px;
+      font-weight:1000;
+      color: var(--text);
+    }
+    [data-theme="dark"] .quizLink{
+      border-color: rgba(90,161,255,.35);
+      background: linear-gradient(180deg, rgba(90,161,255,.18), rgba(180,155,255,.10));
+    }
+    .quizMiniBtn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.82);
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:1000;
+      color: var(--text);
+    }
+    [data-theme="dark"] .quizMiniBtn{ background: rgba(255,255,255,.06); }
+    .quizFrame{
+      display:none;
+      margin-top:10px;
+      width:100%;
+      height:360px;
+      border:1px solid rgba(47,108,255,.25);
+      border-radius:14px;
+      overflow:hidden;
+      background: rgba(255,255,255,.65);
+    }
+    [data-theme="dark"] .quizFrame{ background: rgba(255,255,255,.03); }
+    .quizFrame iframe{ width:100%; height:100%; border:0; display:block; }
+    .quizFrame.show{ display:block; }
+
+    @media(max-width:780px){ .pageWrap{ grid-template-columns: 200px 1fr; } }
+    @media(max-width:520px){
+      .itHead{ font-size:20px; }
+      .lessonTitle{ font-size:16px; }
+      .pageWrap{ grid-template-columns: 160px 1fr; }
+      .timerBig{ font-size:30px; }
+      .imgBox{ min-height:220px; }
+      .videoBox{ min-height:200px; }
+      .ynBtn{ min-width:100px; padding:10px 12px; }
+      .quizFrame{ height:320px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="metaRow">
+        <div class="leftWrap">
+          <img id="logoImg" alt="Logo">
+          <div>
+            <div class="itHead">МЭДЭЭЛЛИЙН ТЕХНОЛОГИЙН ХИЧЭЭЛ</div>
+            <div class="lessonTitle" id="lessonTitle">Хичээлийн сэдэв</div>
+            <div class="lessonGoal" id="lessonGoal">Зорилго:</div>
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="chip" id="classLevel">Ангийн түвшин</div>
+          <div class="chip" id="syncState">Sync: —</div>
+          <button class="btn" id="reload" type="button">Дахин ачаалах</button>
+          <button class="themeBtn" id="themeBtn" type="button">
+            <span class="dot" id="themeDot"></span>
+            <span id="themeLabel">Харанхуй</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="nav"></div>
+    <div class="stage" id="stage"></div>
+  </div>
+
+<script>
+/* ===== IndexedDB ===== */
+const DB_NAME = "it_lesson_db_v1";
+const STORE = "kv";
+const KEY = "lesson_data";
+
+function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(k){
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const st = tx.objectStore(STORE);
+    const req = st.get(k);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/* ===== Theme ===== */
+const themeBtn = document.getElementById("themeBtn");
+const themeLabel = document.getElementById("themeLabel");
+const themeDot = document.getElementById("themeDot");
+
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  if(theme === "dark"){
+    themeLabel.textContent = "Гэрэл";
+    themeDot.style.background = "var(--ok)";
+  }else{
+    themeLabel.textContent = "Харанхуй";
+    themeDot.style.background = "var(--accent)";
+  }
+  localStorage.setItem("it_theme", theme);
+}
+function initTheme(){
+  const saved = localStorage.getItem("it_theme");
+  if(saved === "dark" || saved === "light") return applyTheme(saved);
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(prefersDark ? "dark" : "light");
+}
+themeBtn.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(cur === "dark" ? "light" : "dark");
+});
+
+/* ===== Sections ===== */
+const SECTIONS = [
+  { key:"start",    title:"Эхлэх хэсэг" },
+  { key:"recall",   title:"Санцгаая" },
+  { key:"learn",    title:"Мэдэж аваарай" },
+  { key:"practice", title:"Дасгал ажил" },
+  { key:"self",     title:"Өөрийгөө үнэлээрэй" },
+  { key:"summary",  title:"Дүгнэлт" },
+  { key:"hw",       title:"Гэрийн даалгавар" },
+];
+
+const stage = document.getElementById("stage");
+const nav = document.getElementById("nav");
+const titleEl= document.getElementById("lessonTitle");
+const goalEl = document.getElementById("lessonGoal");
+const classLevelEl = document.getElementById("classLevel");
+const logoImg = document.getElementById("logoImg");
+const syncState = document.getElementById("syncState");
+const reloadBtn = document.getElementById("reload");
+
+let model = null;
+let activeSectionKey = "start";
+let pageIndexBySection = Object.fromEntries(SECTIONS.map(s => [s.key, 0]));
+let lastUpdatedAt = "";
+
+/* ===== Countdown ===== */
+let totalBySection = Object.fromEntries(SECTIONS.map(s => [s.key, 0]));
+let remainingBySection = Object.fromEntries(SECTIONS.map(s => [s.key, 0]));
+let runningKey = null;
+let ticker = null;
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+function formatMMSS(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const mm = Math.floor(sec/60);
+  const ss = sec % 60;
+  return `${pad2(mm)}:${pad2(ss)}`;
+}
+
+function ensureModelShape(m){
+  if(!m || typeof m !== "object") m = {};
+  if(!m.meta) m.meta = {};
+  if(!m.sections) m.sections = {};
+  m.updatedAt ??= "";
+
+  m.meta.logo ??= "";
+  m.meta.goal ??= "";
+  m.meta.title ??= "";
+  m.meta.classLevel ??= "";
+
+  for(const s of SECTIONS){
+    const sec = m.sections[s.key] ??= {};
+    const t = (sec.timeMinutes ?? sec.time ?? 0);
+    sec.timeMinutes = Number.isFinite(Number(t)) ? Number(t) : 0;
+    delete sec.time;
+
+    if(!Array.isArray(sec.pages)) sec.pages = [];
+    for(const p of sec.pages){
+      if(p && typeof p === "object"){
+        p.title ??= "";
+        p.imageDataUrl ??= "";
+        p.text ??= "";
+        p.videoUrl ??= "";
+        p.yesText ??= "";
+        p.noText ??= "";
+      }
+    }
+  }
+  return m;
+}
+
+function escapeHtml(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+function toEmbedUrl(url){
+  if(!url) return "";
+  const u = String(url).trim();
+  const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
+  const gd = u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  if(gd) return `https://drive.google.com/file/d/${gd[1]}/preview`;
+  return u;
+}
+function isDirectVideo(url){
+  if(!url) return false;
+  const u = url.toLowerCase();
+  return u.endsWith(".mp4") || u.endsWith(".webm") || u.endsWith(".ogg");
+}
+function clampPage(sectionKey, i){
+  const pages = model.sections?.[sectionKey]?.pages || [];
+  if(pages.length === 0) return 0;
+  return Math.max(0, Math.min(pages.length-1, i));
+}
+function getMinutes(sectionKey){
+  return Math.max(0, Math.floor(Number(model?.sections?.[sectionKey]?.timeMinutes ?? 0)));
+}
+
+function renderMeta(){
+  const t = (model.meta.title || "").trim();
+  const g = (model.meta.goal || "").trim();
+  const c = (model.meta.classLevel || "").trim();
+  const l = (model.meta.logo || "").trim();
+
+  titleEl.textContent = t || "Хичээлийн сэдэв";
+  goalEl.textContent  = "Зорилго: " + (g || "—");
+  classLevelEl.textContent = c || "Ангийн түвшин";
+
+  if(l){ logoImg.src = l; logoImg.style.display="block"; }
+  else{ logoImg.style.display="none"; }
+
+  const u = (model.updatedAt || "").trim();
+  if(u && u !== lastUpdatedAt) lastUpdatedAt = u;
+  syncState.textContent = "Sync: " + (u ? u : "—");
+}
+
+function initOrSyncTotals(){
+  for(const s of SECTIONS){
+    const k = s.key;
+    const total = getMinutes(k) * 60;
+    totalBySection[k] = total;
+
+    if(!(k in remainingBySection)) remainingBySection[k] = total;
+
+    remainingBySection[k] = Math.min(remainingBySection[k] ?? 0, total);
+
+    if((remainingBySection[k] ?? 0) === 0 && total > 0){
+      if(runningKey !== k) remainingBySection[k] = total;
+    }
+  }
+}
+
+function renderNav(){
+  nav.innerHTML = "";
+  SECTIONS.forEach((s) => {
+    const b = document.createElement("button");
+    const active = (s.key === activeSectionKey);
+    b.className = "tab" + (active ? " active" : "");
+    b.innerHTML = `
+      <span>${escapeHtml(s.title)}</span>
+      <span class="pillMin">${getMinutes(s.key)} мин</span>
+    `;
+    b.addEventListener("click", () => setActiveByKey(s.key));
+    nav.appendChild(b);
+  });
+}
+
+/* ===== AUTO TIMER CONTROL ===== */
+function stopRunning(){
+  runningKey = null;
+  if(ticker){
+    clearInterval(ticker);
+    ticker = null;
+  }
+}
+function startForSection(key){
+  if(!key) return;
+  runningKey = key;
+
+  if((remainingBySection[key] ?? 0) <= 0){
+    remainingBySection[key] = totalBySection[key] ?? 0;
+  }
+
+  if(ticker) return;
+  ticker = setInterval(() => {
+    if(!runningKey) return;
+    const k = runningKey;
+    const r = remainingBySection[k] ?? 0;
+    if(r <= 0){
+      remainingBySection[k] = 0;
+      stopRunning();
+      renderTimerOnly();
+      return;
+    }
+    remainingBySection[k] = r - 1;
+    renderTimerOnly();
+  }, 1000);
+}
+
+function renderTimerOnly(){
+  const tBig = stage.querySelector("#timerBig");
+  if(!tBig) return;
+  const k = activeSectionKey;
+  tBig.textContent = formatMMSS(remainingBySection[k] ?? 0);
+}
+
+/* ===== Section render ===== */
+function renderSectionPages(sectionKey, sectionTitle){
+  const pages = model.sections?.[sectionKey]?.pages || [];
+  pageIndexBySection[sectionKey] = clampPage(sectionKey, pageIndexBySection[sectionKey]);
+
+  if(pages.length === 0){
+    stage.innerHTML = `<div style="width:100%;display:flex;align-items:center;justify-content:center;">
+      <div class="noimg">
+        <b>${escapeHtml(sectionTitle)} — хуудас алга</b><br>
+        Багш тал дээр “Хуудас нэмэх” хийснээр энд автоматаар гарна.
+      </div>
+    </div>`;
+    return;
+  }
+
+  const idx = pageIndexBySection[sectionKey];
+  const item = pages[idx] || {};
+  const imgUrl = item.imageDataUrl || "";
+  const text = (item.text || "").trim();
+  const yesText = (item.yesText || "").trim();
+  const noText  = (item.noText  || "").trim();
+  const videoUrl = toEmbedUrl((item.videoUrl || "").trim());
+
+  const menuHtml = pages.map((p, i) => {
+    const name = (p.title || `Хуудас ${i+1}`).trim();
+    const active = i === idx ? "active" : "";
+    return `<button class="pbtn ${active}" data-pi="${i}">${i+1}. ${escapeHtml(name)}</button>`;
+  }).join("");
+
+  let imgHtml = `<div class="noimg"><b>Зураг оруулаагүй байна.</b><br>Багш талд зураг нэмэхэд энд автоматаар харагдана.</div>`;
+  if(imgUrl) imgHtml = `<img alt="Image" src="${imgUrl}">`;
+
+  let videoHtml = `<div class="noimg"><b>Видео линк оруулаагүй байна.</b></div>`;
+  if(videoUrl){
+    videoHtml = isDirectVideo(videoUrl)
+      ? `<video controls src="${videoUrl}"></video>`
+      : `<iframe allowfullscreen src="${videoUrl}"></iframe>`;
+  }
+
+  const isStart = (sectionKey === "start");
+  const isSelf  = (sectionKey === "self"); // ✅ Өөрийгөө үнэлээрэй
+
+  let middleHtml = "";
+
+  if(isStart){
+    let qHtml = `<div class="noimg"><b>Багшийн асуулт оруулаагүй байна.</b></div>`;
+    if(text) qHtml = `<div class="qText">${escapeHtml(text).replaceAll("\n","<br>")}</div>`;
+
+    middleHtml = `
+      <div class="qaBox">
+        <div class="qTitle">Багшийн асуулт</div>
+        ${qHtml}
+
+        <div class="ynRow">
+          <button class="ynBtn yes" id="btnYes" ${yesText ? "" : "disabled"}>ТИЙМ</button>
+          <button class="ynBtn no"  id="btnNo"  ${noText  ? "" : "disabled"}>ҮГҮЙ</button>
+        </div>
+
+        <div class="ansBox" id="ansBox"></div>
+      </div>
+    `;
+  } else {
+    // other sections default text box
+    let textHtml = `<div class="noimg"><b>Тайлбар текст оруулаагүй байна.</b></div>`;
+    if(text) textHtml = `<div>${escapeHtml(text).replaceAll("\n","<br>")}</div>`;
+
+    // ✅ self хэсэгт quiz.html холбоос нэмнэ
+    const quizHtml = isSelf ? `
+      <div class="quizPanel">
+        <div class="quizTitle">QUIZ</div>
+        <div class="quizRow">
+          <a class="quizLink" href="quiz.html" target="_blank" rel="noopener">🧩 quiz.html нээх</a>
+          <button class="quizMiniBtn" type="button" id="toggleQuiz">Дотор нь нээх</button>
+        </div>
+        <div class="quizFrame" id="quizFrame">
+          <iframe src="quiz.html" title="Quiz"></iframe>
+        </div>
+      </div>
+    ` : "";
+
+    middleHtml = `<div class="textBox">${textHtml}${quizHtml}</div>`;
+  }
+
+  stage.innerHTML = `
+    <div class="pageWrap" style="width:100%;">
+      <div class="pageMenu" id="pageMenu">${menuHtml}</div>
+
+      <div class="view">
+        <div class="contentGrid">
+
+          <div class="timerBar">
+            <div>
+              <div class="timerTitle">${escapeHtml(sectionTitle)} — Үлдсэн хугацаа</div>
+              <div class="timerBig" id="timerBig">${formatMMSS(remainingBySection[sectionKey] ?? 0)}</div>
+            </div>
+            <div class="chip">Нийт: ${formatMMSS(totalBySection[sectionKey] ?? 0)}</div>
+          </div>
+
+          <div class="topBar">
+            <div style="font-weight:900;color:var(--navy);">
+              ${escapeHtml(sectionTitle)} — ${idx+1}/${pages.length}
+            </div>
+            <div class="navBtns">
+              <button class="navBtn" id="pPrev" ${idx===0 ? "disabled":""}>◀ Өмнөх</button>
+              <button class="navBtn" id="pNext" ${idx===pages.length-1 ? "disabled":""}>Дараагийн ▶</button>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="imgBox">${imgHtml}</div>
+            ${middleHtml}
+            <div class="videoBox">${videoHtml}</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Page menu click
+  const pm = stage.querySelector("#pageMenu");
+  pm.addEventListener("click", (e) => {
+    const btn = e.target.closest(".pbtn");
+    if(!btn) return;
+    const pi = Number(btn.getAttribute("data-pi"));
+    if(Number.isFinite(pi)){
+      pageIndexBySection[sectionKey] = clampPage(sectionKey, pi);
+      renderSectionPages(sectionKey, sectionTitle);
+    }
+  });
+
+  stage.querySelector("#pPrev").addEventListener("click", () => {
+    pageIndexBySection[sectionKey] = clampPage(sectionKey, idx - 1);
+    renderSectionPages(sectionKey, sectionTitle);
+  });
+  stage.querySelector("#pNext").addEventListener("click", () => {
+    pageIndexBySection[sectionKey] = clampPage(sectionKey, idx + 1);
+    renderSectionPages(sectionKey, sectionTitle);
+  });
+
+  /* ✅ ТИЙМ/ҮГҮЙ дархад хариулт гаргах логик (зөвхөн start) */
+  if(isStart){
+    const ansBox = stage.querySelector("#ansBox");
+    const btnYes = stage.querySelector("#btnYes");
+    const btnNo  = stage.querySelector("#btnNo");
+
+    function showAnswer(txt){
+      if(!txt){
+        ansBox.classList.remove("show");
+        ansBox.innerHTML = "";
+        return;
+      }
+      ansBox.classList.add("show");
+      ansBox.innerHTML = escapeHtml(txt).replaceAll("\n","<br>");
+    }
+
+    if(btnYes) btnYes.addEventListener("click", () => showAnswer(yesText));
+    if(btnNo)  btnNo.addEventListener("click",  () => showAnswer(noText));
+  }
+
+  /* ✅ SELF хэсэг: quiz.html iframe toggle */
+  if(isSelf){
+    const tBtn = stage.querySelector("#toggleQuiz");
+    const frame = stage.querySelector("#quizFrame");
+    if(tBtn && frame){
+      tBtn.addEventListener("click", () => {
+        const isOpen = frame.classList.contains("show");
+        frame.classList.toggle("show", !isOpen);
+        tBtn.textContent = isOpen ? "Дотор нь нээх" : "Хаах";
+      });
+    }
+  }
+}
+
+function setActiveByKey(key){
+  stopRunning();
+  activeSectionKey = key;
+  renderNav();
+
+  const sec = SECTIONS.find(s => s.key === activeSectionKey) || SECTIONS[0];
+  if(sec) renderSectionPages(sec.key, sec.title);
+
+  startForSection(activeSectionKey);
+}
+
+/* ===== Load & Sync ===== */
+async function loadModel(){
+  try{
+    const data = await idbGet(KEY);
+    model = ensureModelShape(data || {});
+  }catch(err){
+    console.warn("IndexedDB уншихад алдаа:", err);
+    model = ensureModelShape({});
+  }
+
+  initOrSyncTotals();
+  renderMeta();
+  renderNav();
+  setActiveByKey(activeSectionKey);
+}
+reloadBtn.addEventListener("click", loadModel);
+
+setInterval(async () => {
+  try{
+    const data = await idbGet(KEY);
+    const m = ensureModelShape(data || {});
+    const u = (m.updatedAt || "").trim();
+    if(u && u !== lastUpdatedAt){
+      model = m;
+      initOrSyncTotals();
+      renderMeta();
+      renderNav();
+
+      const sec = SECTIONS.find(s => s.key === activeSectionKey) || SECTIONS[0];
+      if(sec) renderSectionPages(sec.key, sec.title);
+      renderTimerOnly();
+    }
+  }catch(e){ }
+}, 1200);
+
+/* ===== Boot ===== */
+initTheme();
+loadModel();
+</script>
+</body>
+</html>
